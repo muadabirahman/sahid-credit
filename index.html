@@ -1,76 +1,105 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sahid Credit</title>
-
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f5f7fb;
-            color: #14213d;
-        }
-
-        header {
-            background: #102542;
-            color: white;
-            padding: 22px 8%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-left: 20px;
-        }
-
-        .hero {
-            text-align: center;
-            padding: 100px 20px;
-        }
-
-        .hero h1 {
-            font-size: 45px;
-        }
-
-        .hero p {
-            font-size: 18px;
-        }
-
-        .hero button {
-            background: #e9b949;
-            border: none;
-            padding: 15px 30px;
-            cursor: pointer;
-            border-radius: 6px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sahid Credit Dashboard</title>
+  <style>
+    /* 1. STYLE: midabada iyo qaabka */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, Arial, sans-serif; background: #f3f5f8; color: #172033; display: flex; min-height: 100vh; }
+    aside { background: #0f1e3d; color: #fff; width: 220px; padding: 24px 16px; }
+    aside h2 { font-size: 20px; margin-bottom: 28px; }
+    aside p { padding: 10px 12px; border-radius: 6px; background: #223763; }
+    main { flex: 1; padding: 24px; min-width: 0; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 20px 0; }
+    .card { background: #fff; border: 1px solid #dde3ec; border-radius: 8px; padding: 16px; }
+    .card strong { display: block; font-size: 24px; margin-top: 6px; }
+    .box { background: #fff; border: 1px solid #dde3ec; border-radius: 8px; padding: 16px; }
+    input { width: 100%; max-width: 320px; padding: 10px; margin: 12px 0; border: 1px solid #b8c2d3; border-radius: 6px; font-size: 16px; }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e5e9f0; white-space: nowrap; }
+    /* Phone: sidebar-ku kor ayuu u guurayaa */
+    @media (max-width: 700px) {
+      body { flex-direction: column; }
+      aside { width: 100%; padding: 14px 16px; }
+      aside h2 { margin-bottom: 10px; }
+      main { padding: 16px; }
+    }
+  </style>
 </head>
-
 <body>
+  <!-- 2. HTML: qaab-dhismeedka bogga -->
+  <aside>
+    <h2>SAHID CREDIT</h2>
+    <p>Dashboard</p>
+  </aside>
 
-    <header>
-        <h2>SAHID CREDIT</h2>
+  <main>
+    <h1>Dashboard</h1>
+    <p>Sample data only</p>
 
-        <nav>
-            <a href="#">Home</a>
-            <a href="#">About</a>
-            <a href="#">Services</a>
-            <a href="#">Contact</a>
-        </nav>
-    </header>
+    <div class="cards">
+      <div class="card">Total Customers <strong id="count"></strong></div>
+      <div class="card">Total Debt <strong id="debt"></strong></div>
+      <div class="card">Total Paid <strong id="paid"></strong></div>
+      <div class="card">Remaining Balance <strong id="balance"></strong></div>
+    </div>
 
-    <section class="hero">
-        <h1>Welcome to Sahid Credit</h1>
+    <div class="box">
+      <h2>Recent Customers</h2>
+      <input id="search" type="search" placeholder="Search customer name" aria-label="Search customer name">
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Name</th><th>Debt</th><th>Paid</th><th>Balance</th><th>Due date</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
 
-        <p>Your trusted financial partner.</p>
+  <script>
+    // 3. JAVASCRIPT: xogta tusaalaha ah (dummy data)
+    const customers = [
+      { name: "Customer A", debt: 500, paid: 200, due: "2027-01-15" },
+      { name: "Customer B", debt: 800, paid: 800, due: "2027-01-20" },
+      { name: "Customer C", debt: 350, paid: 50,  due: "2027-02-01" }
+    ];
 
-        <button>Get Started</button>
-    </section>
+    // Isku darka tirooyinka cards-ka
+    let totalDebt = 0;
+    let totalPaid = 0;
+    for (const c of customers) {
+      totalDebt += c.debt;
+      totalPaid += c.paid;
+    }
+    document.getElementById("count").textContent = customers.length;
+    document.getElementById("debt").textContent = "$" + totalDebt;
+    document.getElementById("paid").textContent = "$" + totalPaid;
+    document.getElementById("balance").textContent = "$" + (totalDebt - totalPaid);
 
+    // Table-ka muuji
+    function showCustomers(list) {
+      const rows = document.getElementById("rows");
+      rows.textContent = "";
+      for (const c of list) {
+        const tr = document.createElement("tr");
+        for (const value of [c.name, "$" + c.debt, "$" + c.paid, "$" + (c.debt - c.paid), c.due]) {
+          const td = document.createElement("td");
+          td.textContent = value;
+          tr.appendChild(td);
+        }
+        rows.appendChild(tr);
+      }
+    }
+    showCustomers(customers);
+
+    // Search: marka wax la qoro, shaandhee magacyada
+    document.getElementById("search").addEventListener("input", function (event) {
+      const word = event.target.value.toLowerCase();
+      showCustomers(customers.filter(c => c.name.toLowerCase().includes(word)));
+    });
+  </script>
 </body>
 </html>
